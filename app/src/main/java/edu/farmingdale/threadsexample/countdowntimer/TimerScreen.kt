@@ -16,16 +16,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -48,32 +46,53 @@ fun TimerScreen(
             contentAlignment = Alignment.Center
         ) {
             if (timerViewModel.isRunning) {
-
+                val progress by animateFloatAsState(
+                    targetValue = timerViewModel.remainingMillis.toFloat() / timerViewModel.totalMillis.toFloat(),
+                    animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
+                    label = "progress"
+                )
+                CircularProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.size(240.dp),
+                    strokeWidth = 10.dp
+                )
             }
             Text(
                 text = timerText(timerViewModel.remainingMillis),
-                fontSize = 40.sp,
+                fontSize = 50.sp,
+                color = if (timerViewModel.remainingMillis <= 10000) Color.Red else Color.Unspecified,
+                fontWeight = if (timerViewModel.remainingMillis <= 10000) FontWeight.Bold else FontWeight.Normal
             )
         }
-        TimePicker(
-            hour = timerViewModel.selectedHour,
-            min = timerViewModel.selectedMinute,
-            sec = timerViewModel.selectedSecond,
-            onTimePick = timerViewModel::selectTime
-        )
+        if (!timerViewModel.isRunning) {
+            TimePicker(
+                hour = timerViewModel.selectedHour,
+                min = timerViewModel.selectedMinute,
+                sec = timerViewModel.selectedSecond,
+                onTimePick = timerViewModel::selectTime
+            )
+        }
         if (timerViewModel.isRunning) {
-            Button(
-                onClick = timerViewModel::cancelTimer,
-                modifier = modifier.padding(50.dp)
-            ) {
-                Text("Cancel")
+            Row {
+                Button(
+                    onClick = timerViewModel::cancelTimer,
+                    modifier = modifier.padding(8.dp)
+                ) {
+                    Text("Cancel")
+                }
+                Button(
+                    onClick = timerViewModel::resetTimer,
+                    modifier = modifier.padding(8.dp)
+                ) {
+                    Text("Reset")
+                }
             }
         } else {
             Button(
                 enabled = timerViewModel.selectedHour +
                         timerViewModel.selectedMinute +
                         timerViewModel.selectedSecond > 0,
-                onClick = timerViewModel::startTimer,
+                onClick = { timerViewModel.startTimer() },
                 modifier = modifier.padding(top = 50.dp)
             ) {
                 Text("Start")

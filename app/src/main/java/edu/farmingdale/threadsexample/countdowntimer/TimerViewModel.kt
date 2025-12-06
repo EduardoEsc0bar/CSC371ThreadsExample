@@ -68,6 +68,14 @@ class TimerViewModel : ViewModel() {
         }
     }
 
+    fun resetTimer() {
+        if (isRunning) {
+            timerJob?.cancel()
+            remainingMillis = totalMillis
+            isRunning = false
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         timerJob?.cancel()
